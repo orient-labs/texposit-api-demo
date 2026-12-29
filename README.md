@@ -1,46 +1,54 @@
 # texposit-api-demo
 
-A minimal, guided walkthrough of the [TeXposit](https://texposit.com) external
-API: register an app, get a user's consent, then create a project and read,
-edit, comment on, compile, and download a PDF from it — all over plain HTTP.
+Drive a [TeXposit](https://texposit.com) project from your own code. TeXposit is a collaborative LaTeX editor, and its external API lets a script do over plain HTTP what you would otherwise do by hand. `demo.py` is a short, readable walkthrough of that API, meant to be copied from when you build a tool, a CI job or an import script.
 
-Full API reference (OpenAPI): https://texposit.com/api-reference
+## What it shows
 
-## Setup
+- Registering an app and getting a user's consent for a bearer token
+- Listing and creating projects
+- Listing and reading files, applying a search-and-replace edit
+- Creating a folder and uploading an asset
+- Adding, listing and deleting a comment
+- Reading a file's history
+- Compiling and downloading the PDF
+- Creating a public view link
+
+## Requirements
+
+Python 3, [`requests`](https://pypi.org/project/requests/) (the only dependency) and a TeXposit account.
+
+## Quick start
 
 ```sh
+git clone https://github.com/orient-labs/texposit-api-demo.git
+cd texposit-api-demo
 pip install -r requirements.txt
-cp .env.example .env
-```
-
-## Usage
-
-First run, with no token set, registers this demo app and prints a consent
-link:
-
-```sh
 python3 demo.py
 ```
 
-Open the link, sign in, and approve access. You'll be shown a bearer token —
-put it in `.env` (or export it directly) and re-run:
+With no token set, the script registers itself and prints a consent link. Open it, sign in and approve access. Then export the token you are shown and run it again:
 
 ```sh
 export TEXPOSIT_TOKEN=<the token>
 python3 demo.py
 ```
 
-This walks through the API end to end: creates a scratch project, writes and
-reads a file, applies a targeted edit, uploads an asset, adds and deletes a
-comment, checks history, compiles, and (if the compile succeeds) downloads
-the resulting PDF to `demo-output.pdf`. Every step prints the request it made
-and the response it got back.
-
-Pass `--cleanup` to delete the scratch project when the script finishes:
+The second run creates a project called "API Demo Project" and works through the list above. The PDF is saved to `demo-output.pdf` if the compile succeeds. The project and its public view link stay in your account unless you ask for cleanup:
 
 ```sh
 python3 demo.py --cleanup
 ```
+
+## How it works
+
+Every request goes to `<server>/api/external` with an `Authorization: Bearer <token>` header. The `call()` helper in `demo.py` prints each request and response, and stops at the first unexpected status. For example, the targeted edit is one `POST /projects/<uuid>/edits`:
+
+```json
+{"edits": [{"file": "main.tex", "type": "replace",
+            "search": "Project Title", "replace": "Written via the TeXposit API"}]}
+```
+
+This is a reference implementation, not a library. The full list of endpoints and parameters is in the [API reference (OpenAPI)](https://texposit.com/api-reference).
 
 ### Pointing at a local dev instance
 
@@ -48,13 +56,8 @@ python3 demo.py --cleanup
 export TEXPOSIT_URL=http://localhost:8080
 ```
 
-## What this is (and isn't)
-
-This is a reference implementation, not a library — the whole point is that
-`demo.py` is short enough to read top to bottom and copy from. It has one
-dependency (`requests`) and no framework. For the full endpoint/parameter
-reference, see the OpenAPI spec linked above.
-
 ### License
 
-MIT — see [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE).
+
+**Community:** [Discord](https://discord.gg/fxxFGV2YuM) · [X](https://x.com/orient_labs) · [X 日本語](https://x.com/orient_labs_jp) · [Bluesky](https://bsky.app/profile/orientlabs.bsky.social) · [LinkedIn](https://www.linkedin.com/company/orientlabs/) · [GitHub](https://github.com/orient-labs) · [Zenn](https://zenn.dev/orient)
